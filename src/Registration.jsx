@@ -1,165 +1,238 @@
-import React, { useState } from "react";
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { useState } from "react";
+import { DEPARTMENTS, getInitials, makeEmployeeId } from "./utils";
 
+const emptyForm = {
+  fname: "",
+  lname: "",
+  email: "",
+  phone: "",
+  department: "",
+  designation: "",
+  joiningDate: "",
+};
 
+const Registration = ({ savedData, setSavedData }) => {
+  const [formData, setFormData] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
+  const [justSaved, setJustSaved] = useState(false);
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    if (errors[name]) setErrors({ ...errors, [name]: null });
+    if (justSaved) setJustSaved(false);
+  };
 
+  const validate = () => {
+    const next = {};
+    if (!formData.fname.trim()) next.fname = "First name is required";
+    if (!formData.lname.trim()) next.lname = "Last name is required";
+    if (!formData.email.trim()) {
+      next.email = "Email is required";
+    } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
+      next.email = "Enter a valid email address";
+    }
+    if (!formData.phone.trim()) next.phone = "Phone number is required";
+    if (!formData.department) next.department = "Select a department";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
 
+    setSavedData([
+      ...savedData,
+      { ...formData, id: makeEmployeeId(savedData.length) },
+    ]);
+    setFormData(emptyForm);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2500);
+  };
 
-const Registration =()=>{
+  const initials = getInitials(formData.fname, formData.lname);
+  const fullName = `${formData.fname} ${formData.lname}`.trim();
 
-  const[formData,setformData]=useState({
-    fname:'',
-    lname:'',
-    email:'',
-    phone:'',  })
+  return (
+    <div className="registration">
+      <div className="registration-head">
+        <span className="eyebrow">People Operations</span>
+        <h1>Register an employee</h1>
+        <p>
+          Add a new person to the firm-wide directory. Fields marked required
+          must be completed before the record can be saved.
+        </p>
+      </div>
 
-  const [savedData,setsavedData]=useState([])
-
-  const handlechange=(e)=>{
-    const name=e.target.name;
-    const value=e.target.value;
-    setformData(
-      {...formData,[name]:value}
-    )
-    
-  }
-
-
-  const handlesubmit=()=>{
-   if(isEditing){
-    const trmpArray=savedData.map((data,index)=>{
-      return index===Editindex?formData:data;
-    })
-    setsavedData(trmpArray)
-
-   }
-   else{
-    setsavedData([...savedData, formData]);
-    console.log(formData);
-   }
-   setformData({
-     fname: "",
-     lname: "",
-     email: "",
-     phone: "",
-   });
-   setisEditing(false);
-   setEditindex();
-
-  }
-
-
-  const handledelete=(index)=>{
-  const tempArray =[...savedData];
-  tempArray.splice(index,1);
-  setsavedData(tempArray)
-  }
-
-
-  const[Editindex,setEditindex]=useState()
-  const[isEditing,setisEditing]=useState(false)
-
-  const handleEdit=(index)=>{
-    setEditindex(index)
-    setisEditing(true)
-    setformData(savedData[index])
-  }
- 
-    return (
-      <>
-        <div>
-          <div className="row ">
-            <div className="col-lg-6 col-md-12">
-              <label htmlFor="fname">fname</label>
+      <div className="registration-grid">
+        <form className="form-panel" onSubmit={handleSubmit} noValidate>
+          <div className="field-row">
+            <div className={`field${errors.fname ? " error" : ""}`}>
+              <label htmlFor="fname">First name</label>
               <input
+                id="fname"
                 type="text"
                 name="fname"
-                onChange={handlechange}
+                onChange={handleChange}
                 value={formData.fname}
-                className="form-control"
+                placeholder="Elena"
               />
-              <label htmlFor="lname">lname</label>
+              {errors.fname && (
+                <span className="field-error">{errors.fname}</span>
+              )}
+            </div>
+            <div className={`field${errors.lname ? " error" : ""}`}>
+              <label htmlFor="lname">Last name</label>
               <input
+                id="lname"
                 type="text"
                 name="lname"
-                onChange={handlechange}
+                onChange={handleChange}
                 value={formData.lname}
-                className="form-control"
+                placeholder="Marsh"
               />
-              <label htmlFor="email">email</label>
-              <input
-                type="text"
-                name="email"
-                onChange={handlechange}
-                value={formData.email}
-                className="form-control"
-              />
-              <label htmlFor="phone">phone.no</label>
-              <input
-                type="text"
-                name="phone"
-                onChange={handlechange}
-                value={formData.phone}
-                className="form-control"
-              />
-
-              <button onClick={handlesubmit} className="btn btn-primary mt-3">
-                submit
-              </button>
-            </div>
-
-            <div className="col-lg-6 col-md-12">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th scope="col">s.no</th>
-                    <th scope="col">First</th>
-                    <th scope="col">Last</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Phone.no</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {savedData.map((data, index) => {
-                    return (
-                      <tr>
-                        <th>{index + 1}</th>
-                        <td>{data.fname}</td>
-                        <td>{data.lname}</td>
-                        <td>{data.email}</td>
-                        <td>{data.phone}</td>
-                        <td>
-                          <button
-                            className="btn btn-primary"
-                            onClick={() => {
-                              handleEdit(index);
-                            }}
-                          >
-                            Edit
-                          </button>
-                        </td>
-                        <td>
-                          <button
-                            className="btn btn-danger"
-                            onClick={() => {
-                              handledelete(index);
-                            }}
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              {errors.lname && (
+                <span className="field-error">{errors.lname}</span>
+              )}
             </div>
           </div>
+
+          <div className="field-row">
+            <div className={`field${errors.email ? " error" : ""}`}>
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                onChange={handleChange}
+                value={formData.email}
+                placeholder="elena.marsh@WolfCoretech.com"
+              />
+              {errors.email && (
+                <span className="field-error">{errors.email}</span>
+              )}
+            </div>
+            <div className={`field${errors.phone ? " error" : ""}`}>
+              <label htmlFor="phone">Phone</label>
+              <input
+                id="phone"
+                type="tel"
+                name="phone"
+                onChange={handleChange}
+                value={formData.phone}
+                placeholder="+1 (617) 555-0100"
+              />
+              {errors.phone && (
+                <span className="field-error">{errors.phone}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="field-row">
+            <div className={`field${errors.department ? " error" : ""}`}>
+              <label htmlFor="department">Department</label>
+              <select
+                id="department"
+                name="department"
+                onChange={handleChange}
+                value={formData.department}
+              >
+                <option value="">Select department</option>
+                {DEPARTMENTS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              {errors.department && (
+                <span className="field-error">{errors.department}</span>
+              )}
+            </div>
+            <div className="field">
+              <label htmlFor="designation">Job title</label>
+              <input
+                id="designation"
+                type="text"
+                name="designation"
+                onChange={handleChange}
+                value={formData.designation}
+                placeholder="Senior Associate"
+              />
+            </div>
+          </div>
+
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="joiningDate">Joining date</label>
+              <input
+                id="joiningDate"
+                type="date"
+                name="joiningDate"
+                onChange={handleChange}
+                value={formData.joiningDate}
+              />
+            </div>
+            <div />
+          </div>
+
+          <div className="form-footer">
+            <button type="submit" className="btn-primary">
+              Save employee
+            </button>
+            {justSaved && (
+              <span className="form-status">
+                ✓ Record saved to the directory
+              </span>
+            )}
+          </div>
+        </form>
+
+        <div className="badge-wrap">
+          <span className="eyebrow">Live preview</span>
+          <div className="id-badge">
+            <div className="id-badge-top">
+              <div>
+                <div className="id-badge-org">WolfCore.Tech</div>
+                <div className="id-badge-org-sub">Employee Identification</div>
+              </div>
+              <div className="id-badge-id">
+                {makeEmployeeId(savedData.length)}
+              </div>
+            </div>
+            <div className="id-badge-body">
+              <div className="id-badge-photo">{initials}</div>
+              <div>
+                <div className="id-badge-name">
+                  {fullName || "New Employee"}
+                </div>
+                <div className="id-badge-role">
+                  {formData.designation ||
+                    formData.department ||
+                    "Department pending"}
+                </div>
+              </div>
+            </div>
+            <div className="id-badge-meta">
+              <div className="id-badge-meta-row">
+                <span>Department</span>
+                <span>{formData.department || "—"}</span>
+              </div>
+              <div className="id-badge-meta-row">
+                <span>Email</span>
+                <span>{formData.email || "—"}</span>
+              </div>
+              <div className="id-badge-meta-row">
+                <span>Phone</span>
+                <span>{formData.phone || "—"}</span>
+              </div>
+            </div>
+            <div className="id-badge-barcode" />
+          </div>
         </div>
-      </>
-    );
-}
+      </div>
+    </div>
+  );
+};
 
 export default Registration;
